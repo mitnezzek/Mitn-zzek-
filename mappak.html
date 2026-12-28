@@ -1,9 +1,9 @@
-<!doctype html>
+    <!doctype html>
 <html lang="hu">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mitnézzek? — Mappák</title>
+  <title>Mitnézzek? — Ajánlások</title>
   <style>
     :root {
       --bg: #0b0d14;
@@ -12,7 +12,7 @@
       --muted: #9aa3b2;
       --amber: #ffb703;
       --cyan: #22d3ee;
-      --border: rgba(255, 255, 255, 0.1);
+      --border: rgba(255, 255, 255, 0.12);
     }
     * { box-sizing: border-box; }
     body {
@@ -21,115 +21,215 @@
       background: var(--bg);
       color: var(--text);
       padding: 16px;
-      min-height: 100vh;
     }
-    .wrap { max-width: 600px; margin: 0 auto; }
+    .wrap { max-width: 780px; margin: 0 auto; }
     .topbar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 16px;
-      font-size: 14px;
-      color: var(--muted);
+      margin-bottom: 20px;
+      gap: 10px;
     }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+    .brand img { width: 36px; height: 36px; border-radius: 8px; object-fit: cover; }
     button.secondary {
-      background: rgba(255, 255, 255, 0.08);
+      background: rgba(255,255,255,0.08);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 8px 14px;
+      padding: 8px 12px;
       cursor: pointer;
     }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px;
-    }
-    h2 { margin-top: 0; text-align: center; }
-    .folder-card {
-      display: block;
-      text-decoration: none;
-      color: var(--text);
-      background: #171c2c;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      overflow: hidden;
-      transition: border-color 0.2s, transform 0.2s;
-    }
-    .folder-card:hover {
-      border-color: var(--cyan);
-      transform: translateY(-2px);
-    }
-    .folder-img {
-      width: 100%;
-      display: block;
-      object-fit: cover;
-      max-height: 320px;
-    }
-    .folder-info {
-      padding: 14px 16px;
+    .section { margin-bottom: 26px; }
+    .section-head {
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      align-items: baseline;
+      margin-bottom: 10px;
     }
-    .folder-title {
-      font-size: 18px;
-      font-weight: bold;
-      color: var(--amber);
+    .section-head a {
+      color: var(--text);
+      text-decoration: none;
+      font-size: 20px;
+      font-weight: 700;
     }
-    .folder-sub {
-      font-size: 13px;
+    .pill {
+      font-size: 12px;
       color: var(--muted);
-      margin-top: 4px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
+    .rail {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      scroll-snap-type: x mandatory;
+    }
+    .rail::-webkit-scrollbar { height: 6px; }
+    .rail::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.18); border-radius: 999px; }
+    .tile {
+      flex: 0 0 148px;
+      scroll-snap-align: start;
+      text-decoration: none;
+      color: var(--text);
+    }
+    .poster-box {
+      position: relative;
+      aspect-ratio: 2 / 3;
+      border-radius: 14px;
+      overflow: hidden;
+      background: var(--card);
+      border: 1px solid var(--border);
+    }
+    .poster-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .score {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: rgba(11, 13, 20, 0.82);
+      color: var(--amber);
+      font-weight: 700;
+      font-size: 12px;
+      padding: 3px 7px;
+      border-radius: 8px;
+      backdrop-filter: blur(4px);
+    }
+    .kind {
+      position: absolute;
+      left: 8px;
+      bottom: 8px;
+      background: rgba(11, 13, 20, 0.82);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.14);
+    }
+    .tile-title {
+      margin-top: 7px;
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
   </style>
 </head>
 <body>
   <div class="wrap">
     <div class="topbar">
-      <span id="userLabel"></span>
-      <button class="secondary" onclick="logout()">Kilépés</button>
+      <div class="brand">
+        <img src="logo.jpg" alt="Mitnézzek?" />
+        <span>Mitnézzek?</span>
+      </div>
+      <button type="button" class="secondary" onclick="logout()">Kilépés</button>
     </div>
 
-    <div class="card">
-      <h2>Mappák</h2>
-      <a href="last-christmas.html" class="folder-card">
-        <img src="last-christmas.jpg" alt="Last Christmas Week" class="folder-img" />
-        <div class="folder-info">
-          <div>
-            <div class="folder-title">Last Christmas Week</div>
-            <div class="folder-sub">1 film • A fiú, akit Karácsonynak hívnak</div>
-          </div>
-          <span>➜</span>
-        </div>
-      </a>
-    </div>
+    <section class="section">
+      <div class="section-head">
+        <a href="last-christmas.html">Last Christmas Week ›</a>
+        <span class="pill">Filmek</span>
+      </div>
+      <div class="rail" id="railChristmas"></div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <a href="school-vibe.html">School Vibe ›</a>
+        <span class="pill">Sorozatok</span>
+      </div>
+      <div class="rail" id="railSchool"></div>
+    </section>
   </div>
 
   <script>
-    const user = localStorage.getItem("mitnezzek_user");
-    if (!user) {
+    if (!localStorage.getItem("mitnezzek_user")) {
       window.location.href = "index.html";
-    } else {
-      document.getElementById("userLabel").textContent = "Belépve: " + user;
     }
-
     function logout() {
       localStorage.removeItem("mitnezzek_user");
       window.location.href = "index.html";
     }
+
+    function avgFromKey(key) {
+      try {
+        const list = JSON.parse(localStorage.getItem(key) || "[]");
+        if (!list.length) return null;
+        const avg = list.reduce((s, r) => s + Number(r.rating || 0), 0) / list.length;
+        return avg.toFixed(1);
+      } catch { return null; }
+    }
+
+    function posterFromKey(key, fallback) {
+      return localStorage.getItem(key) || fallback;
+    }
+
+    const CHRISTMAS_ITEMS = [
+      {
+        title: "A fiú, akit Karácsonynak hívnak",
+        href: "last-christmas.html",
+        kind: "Film",
+        poster: posterFromKey("mitnezzek_poster_christmas_v1", "christmas.png"),
+        score: avgFromKey("mitnezzek_reviews_christmas_v2")
+      },
+      {
+        title: "Múlt karácsony",
+        href: "mult-karacsony.html",
+        kind: "Film",
+        poster: posterFromKey("mitnezzek_poster_last_christmas_v1", "mult-karacsony.jpg"),
+        score: avgFromKey("mitnezzek_reviews_last_christmas_v1")
+      }
+    ];
+
+    const SCHOOL_ITEMS = [
+      {
+        title: "Én még sosem",
+        href: "school-vibe.html",
+        kind: "Sorozat",
+        poster: posterFromKey("mitnezzek_school_poster_en-meg-sosem_v1", "en-meg-sosem.png"),
+        score: avgFromKey("mitnezzek_school_reviews_en-meg-sosem_v1")
+      },
+      {
+        title: "Szexoktatás",
+        href: "school-vibe.html",
+        kind: "Sorozat",
+        poster: posterFromKey("mitnezzek_school_poster_szexoktatas_v1", "szexoktatas.png"),
+        score: avgFromKey("mitnezzek_school_reviews_szexoktatas_v1")
+      },
+      {
+        title: "Tuti gimi",
+        href: "school-vibe.html",
+        kind: "Sorozat",
+        poster: posterFromKey("mitnezzek_school_poster_tuti-gimi_v1", "tuti-gimi.png"),
+        score: avgFromKey("mitnezzek_school_reviews_tuti-gimi_v1")
+      }
+    ];
+
+    function renderRail(targetId, items) {
+      const el = document.getElementById(targetId);
+      el.innerHTML = items.map(item => `
+        <a class="tile" href="${item.href}">
+          <div class="poster-box">
+            <img src="${item.poster}" alt="${item.title}" onerror="this.style.opacity='0.25'" />
+            ${item.score ? `<span class="score">★ ${item.score}</span>` : `<span class="score">—</span>`}
+            <span class="kind">${item.kind}</span>
+          </div>
+          <div class="tile-title">${item.title}</div>
+        </a>
+      `).join("");
+    }
+
+    renderRail("railChristmas", CHRISTMAS_ITEMS);
+    renderRail("railSchool", SCHOOL_ITEMS);
   </script>
-  <a href="school-vibe.html" class="folder-card">
-  <img src="school-vibe.jpg" alt="School Vibe" class="folder-img" />
-  <div class="folder-info">
-    <div>
-      <div class="folder-title">School Vibe</div>
-      <div class="folder-sub">3 sorozat • Én még sosem, Szexoktatás, Tuti gimi</div>
-    </div>
-    <span>➜</span>
-  </div>
-  </a>
-  
 </body>
 </html>
