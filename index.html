@@ -1,9 +1,9 @@
-<!doctype html>
+    <!doctype html>
 <html lang="hu">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mitnézzek? — Filmajánló & Kibeszélő</title>
+  <title>Mitnézzek? — Bejelentkezés</title>
   <style>
     :root {
       --bg: #0b0d14;
@@ -23,18 +23,18 @@
       color: var(--text);
       padding: 16px;
       min-height: 100vh;
-    }
-    .wrap {
-      max-width: 600px;
-      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
     .card {
+      width: 100%;
+      max-width: 420px;
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 20px;
-      margin-bottom: 16px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      padding: 24px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
     }
     .logo {
       display: block;
@@ -43,11 +43,8 @@
       margin: 0 auto 16px;
       border-radius: 12px;
     }
-    h1, h2, h3 {
-      margin-top: 0;
-      text-align: center;
-    }
-    input, textarea, button {
+    h2 { margin: 0 0 12px; text-align: center; }
+    input, button {
       width: 100%;
       padding: 12px;
       margin-top: 10px;
@@ -55,10 +52,7 @@
       border: 1px solid var(--border);
       font-size: 15px;
     }
-    input, textarea {
-      background: #090b10;
-      color: var(--text);
-    }
+    input { background: #090b10; color: var(--text); }
     button {
       background: linear-gradient(90deg, var(--cyan), var(--amber));
       color: #0b0d14;
@@ -66,174 +60,27 @@
       border: none;
       cursor: pointer;
     }
-    button.secondary {
-      background: rgba(255, 255, 255, 0.08);
-      color: var(--text);
-      border: 1px solid var(--border);
-      width: auto;
-      padding: 8px 14px;
-      margin-top: 0;
-    }
-    .topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 16px;
-      font-size: 14px;
-      color: var(--muted);
-    }
-    .folder {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: #171c2c;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
-      cursor: pointer;
-      transition: border-color 0.2s;
-    }
-    .folder:hover {
-      border-color: var(--cyan);
-    }
-    .folder-title {
-      font-size: 18px;
-      font-weight: bold;
-      color: var(--amber);
-    }
-    .folder-sub {
-      font-size: 13px;
-      color: var(--muted);
-      margin-top: 4px;
-    }
-    .poster {
-      display: block;
-      width: 100%;
-      max-width: 300px;
-      margin: 0 auto 16px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-    }
-    .stars {
-      display: flex;
-      justify-content: center;
-      gap: 8px;
-      margin: 12px 0;
-    }
-    .star {
-      font-size: 32px;
-      color: #3a4152;
-      cursor: pointer;
-      user-select: none;
-    }
-    .star.active {
-      color: var(--amber);
-    }
-    .review-item {
-      background: #0d1019;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      margin-top: 10px;
-    }
-    .review-head {
-      display: flex;
-      justify-content: space-between;
-      font-size: 13px;
-      color: var(--review-head {
-      display: flex;
-      justify-content: space-between;
-      font-size: 13px;
-      color: var(--cyan);
-      margin-bottom: 6px;
-    }
-    .hidden { display: none; }
     .error {
       color: var(--pink);
       font-size: 13px;
       text-align: center;
-      margin-top: 8px;
+      margin-top: 10px;
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <!-- 1. BEJELENTKEZÉS -->
-    <div id="loginView" class="card">
-      <img src="logo.jpg" alt="Mitnézzek?" class="logo" />
-      <h2>Bejelentkezés</h2>
-      <input type="email" id="emailInput" placeholder="E-mail cím" />
-      <input type="password" id="passwordInput" placeholder="Jelszó" />
-      <button onclick="login()">Belépés</button>
-      <div id="loginError" class="error"></div>
-    </div>
-
-    <!-- 2. MAPPÁK NÉZET -->
-    <div id="foldersView" class="hidden">
-      <div class="topbar">
-        <span id="userLabel"></span>
-        <button class="secondary" onclick="logout()">Kilépés</button>
-      </div>
-      <div class="card">
-        <h2>Mappák</h2>
-        <div class="folder" onclick="openFolder('christmas')">
-          <div>
-            <div class="folder-title">📁 Last Christmas Week</div>
-            <div class="folder-sub">1 film • A fiú, akit Karácsonynak hívnak</div>
-          </div>
-          <span>➜</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- 3. FILM / KIBESZÉLŐ NÉZET -->
-    <div id="movieView" class="hidden">
-      <div class="topbar">
-        <button class="secondary" onclick="backToFolders()">← Vissza a mappákhoz</button>
-        <button class="secondary" onclick="logout()">Kilépés</button>
-      </div>
-      <div class="card">
-        <h2>A fiú, akit Karácsonynak hívnak</h2>
-        <img src="christmas.png" alt="A fiú, akit Karácsonynak hívnak" class="poster" />
-
-        <h3>Értékelés & Vélemény</h3>
-        <div class="stars" id="starContainer">
-          <span class="star" onclick="setRating(1)">★</span>
-          <span class="star" onclick="setRating(2)">★</span>
-          <span class="star" onclick="setRating(3)">★</span>
-          <span class="star" onclick="setRating(4)">★</span>
-          <span class="star" onclick="setRating(5)">★</span>
-        </div>
-        <textarea id="reviewText" rows="3" placeholder="Írd meg a véleményed a filmről..."></textarea>
-        <button onclick="addReview()">Vélemény küldése</button>
-        <div id="reviewError" class="error"></div>
-      </div>
-
-      <div class="card">
-        <h3>Vélemények</h3>
-        <div id="reviewsList"></div>
-      </div>
-    </div>
+  <div class="card">
+    <img src="logo.jpg" alt="Mitnézzek?" class="logo" />
+    <h2>Bejelentkezés</h2>
+    <input type="email" id="emailInput" placeholder="E-mail cím" />
+    <input type="password" id="passwordInput" placeholder="Jelszó" />
+    <button onclick="login()">Belépés</button>
+    <div id="loginError" class="error"></div>
   </div>
 
   <script>
-    const STORAGE_KEY = "mitnezzek_data_v1";
-    let currentRating = 0;
-
-    let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
-      user: null,
-      reviews: []
-    };
-
-    function save() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
-
-    function showView(viewId) {
-      document.getElementById("loginView").classList.add("hidden");
-      document.getElementById("foldersView").classList.add("hidden");
-      document.getElementById("movieView").classList.add("hidden");
-      document.getElementById(viewId).classList.remove("hidden");
+    if (localStorage.getItem("mitnezzek_user")) {
+      window.location.href = "mappak.html";
     }
 
     function login() {
@@ -246,90 +93,13 @@
         return;
       }
 
-      err.textContent = "";
-      state.user = email;
-      save();
-      render();
+      localStorage.setItem("mitnezzek_user", email);
+      window.location.href = "mappak.html";
     }
-
-    function logout() {
-      state.user = null;
-      save();
-      showView("loginView");
-    }
-
-    function openFolder() {
-      showView("movieView");
-      renderReviews();
-    }
-
-    function backToFolders() {
-      showView("foldersView");
-    }
-
-    function setRating(n) {
-      currentRating = n;
-      const stars = document.querySelectorAll("#starContainer .star");
-      stars.forEach((star, index) => {
-        star.classList.toggle("active", index < n);
-      });
-    }function addReview() {
-      const text = document.getElementById("reviewText").value.trim();
-      const err = document.getElementById("reviewError");
-
-      if (currentRating === 0) {
-        err.textContent = "Válassz legalább 1 csillagot!";
-        return;
-      }
-      if (!text) {
-        err.textContent = "Írj egy rövid véleményt is!";
-        return;
-      }
-
-      err.textContent = "";
-      state.reviews.unshift({
-        author: state.user,
-        rating: currentRating,
-        text: text,
-        date: new Date().toLocaleDateString("hu-HU")
-      });
-
-      document.getElementById("reviewText").value = "";
-      setRating(0);
-      save();
-      renderReviews();
-    }
-
-    function renderReviews() {
-      const list = document.getElementById("reviewsList");
-      if (state.reviews.length === 0) {
-        list.innerHTML = "<p style='color:#9aa3b2;text-align:center;'>Még nincs vélemény. Légy te az első!</p>";
-        return;
-      }
-
-      list.innerHTML = state.reviews.map(r => `
-        <div class="review-item">
-          <div class="review-head">
-            <span>${r.author}</span>
-            <span>${"★".repeat(r.rating)}${"☆".repeat(5 - r.rating)}</span>
-          </div>
-          <div>${r.text}</div>
-          <div style="font-size:11px;color:#9aa3b2;margin-top:6px;">${r.date}</div>
-        </div>
-      `).join("");
-    }
-
-    function render() {
-      if (state.user) {
-        document.getElementById("userLabel").textContent = "Belépve: " + state.user;
-        showView("foldersView");
-      } else {
-        showView("loginView");
-      }
-    }
-
-    render();
   </script>
 </body>
 </html>
 
+        
+
+            
