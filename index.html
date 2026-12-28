@@ -1,4 +1,4 @@
-!doctype html>
+<!doctype html>
 <html lang="hu">
 <head>
   <meta charset="UTF-8" />
@@ -15,3 +15,191 @@
       --pink: #fb7185;
       --border: rgba(255,255,255,0.1);
     }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+    }
+    .wrap { max-width: 680px; margin: 0 auto; }
+    .top {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px 16px; margin-bottom: 14px;
+    }
+    h1 { margin: 0; font-size: 20px; color: var(--amber); }
+    .sub { font-size: 12px; color: var(--muted); }
+    .xp { font-weight: 700; color: var(--cyan); white-space: nowrap; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px 16px; margin-bottom: 12px;
+    }
+    input, textarea, button {
+      width: 100%; border-radius: 10px; border: 1px solid var(--border);
+      padding: 10px 12px; font-size: 14px; margin-top: 8px;
+    }
+    input, textarea { background: #0b0d14; color: var(--text); }
+    button {
+      background: var(--amber); color: #0b0d14; font-weight: 700; cursor: pointer; border: none;
+    }
+    button.secondary { background: rgba(34,211,238,0.15); color: var(--cyan); border: 1px solid var(--cyan); }
+    .task { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+    .task:last-child { border-bottom: none; }
+    .task input { width: auto; margin: 0; }
+    .badge {
+      display: inline-block; padding: 4px 10px; border-radius: 999px;
+      font-size: 12px; margin: 4px 4px 0 0; background: rgba(251,113,133,0.15); color: var(--pink);
+    }
+    .movie { border-bottom: 1px solid var(--border); padding: 10px 0; }
+    .movie:last-child { border-bottom: none; }
+    .row { display: flex; gap: 8px; }
+    .row button { margin-top: 0; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>MITNÉZZEK?</h1>
+        <div class="sub" id="userLabel">Nincs bejelentkezve</div>
+      </div>
+      <div class="xp" id="xpLabel">0 XP</div>
+    </div>
+
+    <div class="card" id="authBox">
+      <strong>Belépés / Regisztráció</strong>
+      <input id="email" type="email" placeholder="E-mail cím" />
+      <input id="password" type="password" placeholder="Jelszó" />
+      <input id="username" type="text" placeholder="Felhasználónév (első belépésnél)" />
+      <button onclick="login()">Belépés</button>
+    </div>
+
+    <div class="card" id="appBox" style="display:none;">
+      <div class="row" style="margin-bottom:10px;">
+        <button class="secondary" onclick="logout()">Kilépés</button>
+      </div>
+
+      <strong>Last Christmas Week kihívás (+20 XP / film)</strong>
+      <div id="tasks"></div>
+      <div id="badges" style="margin-top:8px;"></div>
+    </div>
+
+    <div class="card">
+      <strong>Ajánlások & értékelés</strong>
+      <div id="movies"></div>
+      <input id="movieTitle" type="text" placeholder="Új film címe (pl. Karácsony Artúr)" />
+      <textarea id="movieNote" rows="2" placeholder="Rövid vélemény / ajánló"></textarea>
+      <button onclick="addMovie()">Film ajánlása (+30 XP)</button>
+    </div>
+  </div>
+
+  <script>
+    const KEY = "mitnezzek_v1";
+    const defaultState = {
+      user: null,
+      xp: 0,
+      tasks: [
+        { id: 1, title: "A fiú, akit Karácsonynak hívnak", done: false },
+        { id: 2, title: "Csendes éj (2021)", done: false },
+        { id: 3, title: "Tokiói keresztapák", done: false },
+        { id: 4, title: "Anna és az apokalipszis", done: false }
+      ],
+      movies: [
+        { title: "A fiú, akit Karácsonynak hívnak", note: "Havas, mesés eredettörténet giccs nélkül.", stars: 4 }
+      ]
+    };
+
+    let state = JSON.parse(localStorage.getItem(KEY) || "null") || defaultState;
+
+    function save() {
+      localStorage.setItem(KEY, JSON.stringify(state));
+      render();
+    }
+
+    function login() {
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value.trim();
+      const usernameInput = document.getElementById("username").value.trim();
+      if (!email || !password) return alert("Add meg az e-mailt és a jelszót.");
+
+      const savedName = localStorage.getItem("mitnezzek_user_" + email);
+      const name = savedName || usernameInput;
+      if (!name) return alert("Első belépésnél add meg a felhasználónevet.");
+
+      localStorage.setItem("mitnezzek_user_" + email, name);
+      state.user = { email, name };
+      save();
+    }
+
+    function logout() {
+      state.user = null;
+      save();
+    }
+
+    function toggleTask(id) {
+      const t = state.tasks.find(x => x.id === id);
+      if (!t) return;
+      t.done = !t.done;
+      state.xp += t.done ? 20 : -20;
+      if (state.xp < 0) state.xp = 0;
+      save();
+    }
+
+    function addMovie() {
+      const title = document.getElementById("movieTitle").value.trim();
+      const note = document.getElementById("movieNote").value.trim();
+      if (!title) return;
+      state.movies.unshift({ title, note: note || "Közösségi ajánlás", stars: 5 });
+      state.xp += 30;
+      document.getElementById("movieTitle").value = "";
+      document.getElementById("movieNote").value = "";
+      save();
+    }
+
+    function rateMovie(idx, stars) {
+      state.movies[idx].stars = stars;
+      state.xp += 5;
+      save();
+    }
+
+    function render() {
+      document.getElementById("userLabel").textContent =
+        state.user ? `${state.user.name} (${state.user.email})` : "Nincs bejelentkezve";
+      document.getElementById("xpLabel").textContent = `${state.xp} XP`;
+
+      document.getElementById("authBox").style.display = state.user ? "none" : "block";
+      document.getElementById("appBox").style.display = state.user ? "block" : "none";
+
+      const tasksEl = document.getElementById("tasks");
+      tasksEl.innerHTML = state.tasks.map(t => `
+        <label class="task">
+          <input type="checkbox" ${t.done ? "checked" : ""} onchange="toggleTask(${t.id})" />
+          <span style="${t.done ? "text-decoration:line-through;opacity:.65" : ""}">${t.title}</span>
+        </label>
+      `).join("");
+
+      const badges = [];
+      if (state.xp >= 20) badges.push("Kezdő Néző");
+      if (state.xp >= 60) badges.push("Kritikus Szem");
+      if (state.xp >= 100) badges.push("Mitnézzek? Legenda");
+      document.getElementById("badges").innerHTML =
+        badges.length ? badges.map(b => `<span class="badge">🏅 ${b}</span>`).join("") : `<span class="sub">Még nincs jelvény</span>`;
+
+      const moviesEl = document.getElementById("movies");
+      moviesEl.innerHTML = state.movies.map((m, i) => `
+        <div class="movie">
+          <div><strong>${m.title}</strong> — ${"★".repeat(m.stars)}${"☆".repeat(5 - m.stars)}</div>
+          <div class="sub">${m.note}</div>
+          <div class="row" style="margin-top:6px;">
+            ${[1,2,3,4,5].map(s => `<button class="secondary" onclick="rateMovie(${i},${s})">${s}★</button>`).join("")}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    render();
+  </script>
+</body>
+</html>
