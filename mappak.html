@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mitnézzek? — Mappák</title>
+  <style>
+    :root {
+      --bg: #0b0d14;
+      --card: #121622;
+      --text: #f3f5f8;
+      --muted: #9aa3b2;
+      --amber: #ffb703;
+      --cyan: #22d3ee;
+      --border: rgba(255, 255, 255, 0.1);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+      min-height: 100vh;
+    }
+    .wrap { max-width: 600px; margin: 0 auto; }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    button.secondary {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 14px;
+      cursor: pointer;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+    h2 { margin-top: 0; text-align: center; }
+    .folder-card {
+      display: block;
+      text-decoration: none;
+      color: var(--text);
+      background: #171c2c;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .folder-card:hover {
+      border-color: var(--cyan);
+      transform: translateY(-2px);
+    }
+    .folder-img {
+      width: 100%;
+      display: block;
+      object-fit: cover;
+      max-height: 320px;
+    }
+    .folder-info {
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .folder-title {
+      font-size: 18px;
+      font-weight: bold;
+      color: var(--amber);
+    }
+    .folder-sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <span id="userLabel"></span>
+      <button class="secondary" onclick="logout()">Kilépés</button>
+    </div>
+
+    <div class="card">
+      <h2>Mappák</h2>
+      <a href="last-christmas.html" class="folder-card">
+        <img src="last-christmas.jpg" alt="Last Christmas Week" class="folder-img" />
+        <div class="folder-info">
+          <div>
+            <div class="folder-title">Last Christmas Week</div>
+            <div class="folder-sub">1 film • A fiú, akit Karácsonynak hívnak</div>
+          </div>
+          <span>➜</span>
+        </div>
+      </a>
+    </div>
+  </div>
+
+  <script>
+    const user = localStorage.getItem("mitnezzek_user");
+    if (!user) {
+      window.location.href = "index.html";
+    } else {
+      document.getElementById("userLabel").textContent = "Belépve: " + user;
+    }
+
+    function logout() {
+      localStorage.removeItem("mitnezzek_user");
+      window.location.href = "index.html";
+    }
+  </script>
+</body>
+</html>
