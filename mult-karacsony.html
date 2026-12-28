@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mitnézzek? — Múlt karácsony</title>
+  <style>
+    :root {
+      --bg: #0b0d14;
+      --card: #121622;
+      --text: #f3f5f8;
+      --muted: #9aa3b2;
+      --amber: #ffb703;
+      --cyan: #22d3ee;
+      --pink: #fb7185;
+      --border: rgba(255, 255, 255, 0.1);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+      min-height: 100vh;
+    }
+    .wrap { max-width: 640px; margin: 0 auto; }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    a { text-decoration: none; }
+    button.secondary {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 14px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+    h2, h3 { margin: 0 0 10px; text-align: center; }
+    .meta-line {
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .avg-box {
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 14px;
+    }
+    .avg-box strong { color: var(--amber); font-size: 16px; }
+    .poster-wrap { text-align: center; margin-bottom: 16px; }
+    .poster {
+      display: block;
+      width: 100%;
+      max-width: 300px;
+      margin: 0 auto 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #090b10;
+    }
+    .poster-actions { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+    .poster-actions button { font-size: 13px; padding: 7px 12px; }
+    textarea, button.primary {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 15px;
+    }
+    textarea {
+      background: #090b10;
+      color: var(--text);
+      font-family: inherit;
+      margin-top: 8px;
+      resize: vertical;
+    }
+    .stars { display: flex; justify-content: center; gap: 8px; margin: 10px 0 6px; }
+    .star {
+      font-size: 34px;
+      color: #3a4152;
+      cursor: pointer;
+      user-select: none;
+      line-height: 1;
+    }
+    .star.active { color: var(--amber); }
+    .rating-label { text-align: center; font-size: 13px; color: var(--muted); min-height: 18px; }
+    button.primary {
+      margin-top: 8px;
+      background: linear-gradient(90deg, var(--cyan), var(--amber));
+      color: #0b0d14;
+      font-weight: bold;
+      border: none;
+      cursor: pointer;
+    }
+    .review-item {
+      background: #0d1019;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+    .review-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--cyan);
+      margin-bottom: 6px;
+    }
+    .review-stars { color: var(--amber); }
+    .review-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .del-btn {
+      background: transparent;
+      border: 1px solid rgba(251, 113, 133, 0.35);
+      color: var(--pink);
+      border-radius: 8px;
+      padding: 3px 9px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .msg { font-size: 13px; text-align: center; margin-top: 8px; min-height: 18px; }
+    .error { color: var(--pink); }
+    .ok { color: var(--cyan); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <a href="mappak.html"><button type="button" class="secondary">← Vissza a mappákhoz</button></a>
+      <button type="button" class="secondary" onclick="logout()">Kilépés</button>
+    </div>
+
+    <div class="card">
+      <h2>Múlt karácsony</h2>
+      <div class="meta-line">Last Christmas Week • Film</div>
+      <div class="avg-box" id="avgBox">Még nincs értékelés</div>
+
+      <div class="poster-wrap">
+        <img id="posterImg" src="mult-karacsony.jpg" alt="Múlt karácsony poszter" class="poster" />
+        <input type="file" id="posterFile" accept="image/*" hidden onchange="handlePosterUpload(event)" />
+        <div class="poster-actions">
+          <button type="button" class="secondary" onclick="document.getElementById('posterFile').click()">
+            Kép betöltése innen
+          </button>
+          <button type="button" class="secondary" id="resetPosterBtn" onclick="resetPoster()" style="display:none;">
+            Alap kép visszaállítása
+          </button>
+        
