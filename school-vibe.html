@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mitnézzek? — School Vibe</title>
+  <style>
+    :root {
+      --bg: #0b0d14;
+      --card: #121622;
+      --text: #f3f5f8;
+      --muted: #9aa3b2;
+      --amber: #ffb703;
+      --cyan: #22d3ee;
+      --pink: #fb7185;
+      --border: rgba(255, 255, 255, 0.1);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+      min-height: 100vh;
+    }
+    .wrap { max-width: 640px; margin: 0 auto; }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    a { text-decoration: none; }
+    button.secondary {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 14px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+    h2, h3 { margin: 0 0 10px; text-align: center; }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 14px;
+    }
+    .tab {
+      flex: 1;
+      min-width: 120px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0d1019;
+      color: var(--muted);
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .tab.active {
+      border-color: var(--cyan);
+      background: rgba(34, 211, 238, 0.14);
+      color: var(--text);
+    }
+    .avg-box {
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 14px;
+    }
+    .avg-box strong { color: var(--amber); font-size: 16px; }
+    .poster-wrap { text-align: center; margin-bottom: 16px; }
+    .poster {
+      display: block;
+      width: 100%;
+      max-width: 300px;
+      margin: 0 auto 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #090b10;
+    }
+    .poster-actions { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+    .poster-actions button { font-size: 13px; padding: 7px 12px; }
+    .meta-line {
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+    .row-controls {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+      margin-top: 8px;
+    }
+    select, textarea, button.primary {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 15px;
+    }
+    select, textarea {
+      background: #090b10;
+      color: var(--text);
+      font-family: inherit;
+    }
+    textarea { margin-top: 8px; resize: vertical; }
+    .spoiler-check {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--muted);
+      user-select: none;
+      white-space: nowrap;
+    }
+    .stars { display: flex; justify-content: center; gap: 8px; margin: 10px 0 6px; }
+    .star {
+      font-size: 34px;
+      color: #3a4152;
+      cursor: pointer;
+      user-select: none;
+      line-height: 1;
+    }
+    .star.active { color: var(--amber); }
+    .rating-label { text-align: center; font-size: 13px; color: var(--muted); min-height: 18px; }
+    button.primary {
+      margin-top: 8px;
+      background: linear-gradient(90deg, var(--cyan), var(--amber));
+      color: #0b0d14;
+      font-weight: bold;
+      border: none;
+      cursor: pointer;
+    }
+    .review-item {
+      background: #0d1019;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+    .review-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--cyan);
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255, 183, 3, 0.14);
+      color: var(--amber);
+      margin-left: 6px;
+    }
+    .spoiler-box {
+      filter: blur(5px);
+      cursor: pointer;
+      transition: filter 0.15s ease;
+    }
+    .spoiler-box.revealed { filter: none; }
+    .review-stars { color: var(--amber); }
+    .review-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .del-btn {
+      background: transparent;
+      border: 1px solid rgba(251, 113, 133, 0.35);
+      color: var(--pink);
+      border-radius: 8px;
+      padding: 3px 9px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .msg { font-size: 13px; text-align: center; margin-top: 8px; min-height: 18px; }
+    .error { color: var(--pink); }
+    .ok { color: var(--cyan); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <a href="mappak.html"><button type="button" class="secondary">← Vissza a mappákhoz</button></a>
+      <button type="button" class="secondary" onclick="logout()">Kilépés</button>
+    </div>
+
+    <div class="card">
+      <h2>School Vibe — Sorozatok</h2>
+      <div class="tabs" id="showTabs"></div>
+
+      <h3 id="showTitle"></h3>
+      <div class="meta-line" id="showMeta"></div>
+      <div class="avg-box" id="avgBox">Még nincs értékelés</div>
+
+      <div class="poster-wrap">
+        <img id="posterImg" src="" alt="Sorozat poszter" class="poster" />
+        <input type="file" id="posterFile" accept="image/*" hidden onchange="handlePosterUpload(event)" />
+        <div class="poster-actions">
+          <button type="button" class="secondary" onclick="document.getElementById('posterFile').click()">
+            Kép betöltése innen
+          </button>
+          <button type="button" class="secondary" id="resetPosterBtn" onclick="resetPoster()" style="display:none;">
+            Alap kép visszaállítása
+          </button>
+        </div>
+        <div id="posterMsg" class="msg"></div>
+      </div>
+
+      <h3>Értékelés & Vélemény</h3>
+      <div class="stars" id="starContainer">
+        <span class="star" onclick="setRating(1)">★</span>
+        <span class="star" onclick="setRating(2)">★</span>
+        <span class="star" onclick="setRating(3)">★</span>
+        <span class="star" onclick="setRating(4)">★</span>
+        <span class="star" onclick="setRating(5)">★</span>
+      </div>
+      <div class="rating-label" id="ratingLabel">Koppints egy csillagra (1–5)</div>
+
+      <div class="row-controls">
+        <select id="seasonSelect">
+          <option value="Általános">Általános</option>
+          <option value="1. évad">1. évad</option>
+          <option value="2. évad">2. évad</option>
+          <option value="3. évad">3. évad</option>
+          <option value="4. évad">4. évad</option>
+        </select>
+        <label class="spoiler-check">
+          <input type="checkbox" id="spoilerCheck" />
+          Spoiler
+        </label>
+      </div>
+
+      <textarea id="reviewText" rows="3" placeholder="Írd meg a véleményed a sorozatról..."></textarea>
+      <button type="button" class="primary" onclick="addReview()">Vélemény küldése</button>
+      <div id="reviewError" class="msg error"></div>
+    </div>
+
+    <div class="card">
+      <h3>Vélemények</h3>
+      <div id="reviewsList"></div>
+    </div>
+  </div>
+
+  <script>
+    const SESSION_KEY = "mitnezzek_user";
+    const user = localStorage.getItem(SESSION_KEY);
+    if (!user) window.location.href = "index.html";
+
+    const SHOWS = [
+      {
+        id: "en-meg-sosem",
+        title: "Én még sosem",
+        meta: "4 évad / 10 rész • Romantikus, tini • Netflix, Videa",
+        defaultPoster: "en-meg-sosem.png"
+      },
+      {
+        id: "szexoktatas",
+        title: "Szexoktatás",
+        meta: "4 évad / 8 rész • Romantikus, tini, humor (16+) • Netflix, Videa",
+        defaultPoster: "szexoktatas.png"
+      },
+      {
+        id: "tuti-gimi",
+        title: "Tuti gimi",
+        meta: "9 évad / 10–25 rész • Romantikus, ifjúsági dráma • Netflix, Sorozat.cc",
+        defaultPoster: "tuti-gimi.png"
+      }
+    ];
+
+    let activeShowId = SHOWS[0].id;
+    let currentRating = 0;
+
+    function logout() {
+      localStorage.removeItem(SESSION_KEY);
+      window.location.href = "index.html";
+    }
+
+    function getShow() {
+      return SHOWS.find(s => s.id === activeShowId) || SHOWS[0];
+    }
+
+    function reviewsKey() {
+      return `mitnezzek_school_reviews_${getShow().id}_v1`;
+    }
+
+    function posterKey() {
+      return `mitnezzek_school_poster_${getShow().id}_v1`;
+    }
+
+    function getReviews() {
+      return JSON.parse(localStorage.getItem(reviewsKey()) || "[]");
+    }
+
+    function saveReviews(list) {
+      localStorage.setItem(reviewsKey(), JSON.stringify(list));
+    }
+
+    function renderTabs() {
+      const wrap = document.getElementById("showTabs");
+      wrap.innerHTML = SHOWS.map(s => `
+        <button type="button" class="tab ${s.id === activeShowId ? "active" : ""}" onclick="selectShow('${s.id}')">
+          ${s.title}
+        </button>
+      `).join("");
+    }
+
+    function selectShow(id) {
+      activeShowId = id;
+      currentRating = 0;
+      setRating(0);
+      document.getElementById("reviewError").textContent = "";
+      document.getElementById("posterMsg").textContent = "";
+      renderTabs();
+      loadShow();
+    }
+
+    function loadPoster() {
+      const show = getShow();
+      const img = document.getElementById("posterImg");
+      const resetBtn = document.getElementById("resetPosterBtn");
+      const saved = localStorage.getItem(posterKey());
+
+      if (saved) {
+        img.src = saved;
+        resetBtn.style.display = "inline-block";
+      } else {
+        img.src = show.defaultPoster;
+        resetBtn.style.display = "none";
+      }
+
+      img.onerror = () => {
+        if (!saved) {
+          const msg = document.getElementById("posterMsg");
+          msg.textContent = `Nincs feltöltve a ${show.defaultPoster} — töltsd fel, vagy válassz képet innen.`;
+          msg.className = "msg error";
+        }
+      };
+    }
+
+    function handlePosterUpload(e) {
+      const file = e.target.files && e.target.files[0];
+      const msg = document.getElementById("posterMsg");
+      if (!file) return;
+      if (file.size > 2.5 * 1024 * 1024) {
+        msg.textContent = "Max. 2,5 MB-os képet válassz.";
+        msg.className = "msg error";
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          localStorage.setItem(posterKey(), reader.result);
+          loadPoster();
+          msg.textContent = "Kép elmentve ebben a böngészőben.";
+          msg.className = "msg ok";
+        } catch {
+          msg.textContent = "A böngésző tárhelye megtelt.";
+          msg.className = "msg error";
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function resetPoster() {
+      localStorage.removeItem(posterKey());
+      document.getElementById("posterFile").value = "";
+      document.getElementById("posterMsg").textContent = "";
+      loadPoster();
+    }
+
+    function setRating(n) {
+      currentRating = n;
+      document.querySelectorAll("#starContainer .star").forEach((star, i) => {
+        star.classList.toggle("active", i < n);
+      });
+      document.getElementById("ratingLabel").textContent = n ? `${n}/5 csillag` : "Koppints egy csillagra (1–5)";
+    }
+
+    function escapeHtml(s) {
+      return String(s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function addReview() {
+      const text = document.getElementById("reviewText").value.trim();
+      const season = document.getElementById("seasonSelect").value;
+      const spoiler = document.getElementById("spoilerCheck").checked;
+      const err = document.getElementById("reviewError");
+
+      if (currentRating === 0) return (err.textContent = "Válassz legalább 1 csillagot!");
+      if (!text) return (err.textContent = "Írj egy rövid véleményt is!");
+
+      err.textContent = "";
+      const list = getReviews();
+      list.unshift({
+        id: Date.now(),
+        author: user,
+        rating: currentRating,
+        season,
+        spoiler,
+        text,
+        date: new Date().toLocaleDateString("hu-HU")
+      });
+      saveReviews(list);
+
+      document.getElementById("reviewText").value = "";
+      document.getElementById("spoilerCheck").checked = false;
+      setRating(0);
+      renderReviews();
+    }
+
+    function deleteReview(id) {
+      saveReviews(getReviews().filter(r => r.id !== id));
+      renderReviews();
+    }
+
+    function renderReviews() {
+      const list = getReviews();
+      const avgBox = document.getElementById("avgBox");
+      const box = document.getElementById("reviewsList");
+
+      if (!list.length) {
+        avgBox.innerHTML = "Még nincs értékelés";
+        box.innerHTML = "<p style='color:#9aa3b2;text-align:center;'>Még nincs vélemény.</p>";
+        return;
+      }
+
+      const avg = (list.reduce((a, r) => a + Number(r.rating || 0), 0) / list.length).toFixed(1);
+      avgBox.innerHTML = `Átlag: <strong>★ ${avg} / 5</strong> (${list.length} vélemény)`;
+
+      box.innerHTML = list.map(r => `
+        <div class="review-item">
+          <div class="review-head">
+            <span>${escapeHtml(r.author)}<span class="badge">${escapeHtml(r.season || "Általános")}</span>${r.spoiler ? `<span class="badge">Spoiler</span>` : ""}</span>
+            <span class="review-stars">${"★".repeat(r.rating)}${"☆".repeat(5 - r.rating)}</span>
+          </div>
+          <div class="${r.spoiler ? "spoiler-box" : ""}" onclick="this.classList.toggle('revealed')">${escapeHtml(r.text)}</div>
+          <div class="review-footer">
+            <span>${escapeHtml(r.date)}</span>
+            ${r.author === user ? `<button type="button" class="del-btn" onclick="deleteReview(${r.id})">Törlés</button>` : ""}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function loadShow() {
+      const show = getShow();
+      document.getElementById("showTitle").textContent = show.title;
+      document.getElementById("showMeta").textContent = show.meta;
+      loadPoster();
+      renderReviews();
+    }
+
+    renderTabs();
+    loadShow();
+  </script>
+</body>
+</html>
