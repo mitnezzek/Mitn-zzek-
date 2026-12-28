@@ -1,9 +1,9 @@
-    <!doctype html>
+<!doctype html>
 <html lang="hu">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mitnézzek? — Bejelentkezés</title>
+  <title>Mitnézzek? — Belépés és regisztráció</title>
   <style>
     :root {
       --bg: #0b0d14;
@@ -43,8 +43,28 @@
       margin: 0 auto 16px;
       border-radius: 12px;
     }
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .tab {
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0d1019;
+      color: var(--muted);
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab.active {
+      background: rgba(34, 211, 238, 0.14);
+      border-color: var(--cyan);
+      color: var(--text);
+    }
     h2 { margin: 0 0 12px; text-align: center; }
-    input, button {
+    input, button.submit {
       width: 100%;
       padding: 12px;
       margin-top: 10px;
@@ -53,53 +73,139 @@
       font-size: 15px;
     }
     input { background: #090b10; color: var(--text); }
-    button {
+    button.submit {
       background: linear-gradient(90deg, var(--cyan), var(--amber));
       color: #0b0d14;
       font-weight: bold;
       border: none;
       cursor: pointer;
     }
-    .error {
-      color: var(--pink);
+    .msg {
       font-size: 13px;
       text-align: center;
       margin-top: 10px;
+      min-height: 18px;
+    }
+    .error { color: var(--pink); }
+    .ok { color: var(--cyan); }
+    .hidden { display: none; }
+    .note {
+      margin-top: 14px;
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.4;
     }
   </style>
 </head>
 <body>
   <div class="card">
     <img src="logo.jpg" alt="Mitnézzek?" class="logo" />
-    <h2>Bejelentkezés</h2>
-    <input type="email" id="emailInput" placeholder="E-mail cím" />
-    <input type="password" id="passwordInput" placeholder="Jelszó" />
-    <button onclick="login()">Belépés</button>
-    <div id="loginError" class="error"></div>
+
+    <div class="tabs">
+      <button type="button" id="tabLogin" class="tab active" onclick="switchMode('login')">Bejelentkezés</button>
+      <button type="button" id="tabRegister" class="tab" onclick="switchMode('register')">Regisztráció</button>
+    </div>
+
+    <div id="loginBox">
+      <h2>Bejelentkezés</h2>
+      <input type="email" id="loginEmail" placeholder="E-mail cím" autocomplete="email" />
+      <input type="password" id="loginPassword" placeholder="Jelszó" autocomplete="current-password" />
+      <button type="button" class="submit" onclick="login()">Belépés</button>
+    </div>
+
+    <div id="registerBox" class="hidden">
+      <h2>Regisztráció</h2>
+      <input type="email" id="regEmail" placeholder="E-mail cím" autocomplete="email" />
+      <input type="password" id="regPassword" placeholder="Jelszó (min. 4 karakter)" autocomplete="new-password" />
+      <input type="password" id="regPassword2" placeholder="Jelszó újra" autocomplete="new-password" />
+      <button type="button" class="submit" onclick="register()">Fiók létrehozása</button>
+    </div>
+
+    <div id="msg" class="msg"></div>
+    <div class="note">
+      A fiókok és a vélemények csak ebben a böngészőben mentődnek el (nincs központi szerver).
+    </div>
   </div>
 
   <script>
-    if (localStorage.getItem("mitnezzek_user")) {
+    const USERS_KEY = "mitnezzek_users_v1";
+    const SESSION_KEY = "mitnezzek_user";
+
+    if (localStorage.getItem(SESSION_KEY)) {
       window.location.href = "mappak.html";
     }
 
+    function getUsers() {
+      return JSON.parse(localStorage.getItem(USERS_KEY) || "{}");
+    }
+
+    function setMessage(text, type) {
+      const el = document.getElementById("msg");
+      el.textContent = text;
+      el.className = "msg " + (type || "");
+    }
+
+    function switchMode(mode) {
+      const isLogin = mode === "login";
+      document.getElementById("tabLogin").classList.toggle("active", isLogin);
+      document.getElementById("tabRegister").classList.toggle("active", !isLogin);
+      document.getElementById("loginBox").classList.toggle("hidden", !isLogin);
+      document.getElementById("registerBox").classList.toggle("hidden", isLogin);
+      setMessage("", "");
+    }
+
     function login() {
-      const email = document.getElementById("emailInput").value.trim();
-      const pass = document.getElementById("passwordInput").value.trim();
-      const err = document.getElementById("loginError");
+      const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+      const pass = document.getElementById("loginPassword").value;
+      const users = getUsers();
 
       if (!email || !pass) {
-        err.textContent = "Add meg az e-mail címed és a jelszavad!";
+        setMessage("Add meg az e-mail címed és a jelszavad!", "error");
+        return;
+      }
+      if (!users[email]) {
+        setMessage("Nincs ilyen fiók. Válts a Regisztráció fülre!", "error");
+        return;
+      }
+      if (users[email].password !== pass) {
+        setMessage("Hibás jelszó.", "error");
         return;
       }
 
-      localStorage.setItem("mitnezzek_user", email);
+      localStorage.setItem(SESSION_KEY, email);
+      window.location.href = "mappak.html";
+    }
+
+    function register() {
+      const email = document.getElementById("regEmail").value.trim().toLowerCase();
+      const pass = document.getElementById("regPassword").value;
+      const pass2 = document.getElementById("regPassword2").value;
+      const users = getUsers();
+
+      if (!email || !pass) {
+        setMessage("Töltsd ki az e-mail címet és a jelszót!", "error");
+        return;
+      }
+      if (pass.length < 4) {
+        setMessage("A jelszó legalább 4 karakter legyen.", "error");
+        return;
+      }
+      if (pass !== pass2) {
+        setMessage("A két jelszó nem egyezik.", "error");
+        return;
+      }
+      if (users[email]) {
+        setMessage("Ez az e-mail cím már regisztrálva van. Jelentkezz be!", "error");
+        return;
+      }
+
+      users[email] = { password: pass };
+      localStorage.setItem(USERS_KEY, JSON.stringify(users));
+      localStorage.setItem(SESSION_KEY, email);
+      setMessage("Fiók létrehozva, beléptetés...", "ok");
       window.location.href = "mappak.html";
     }
   </script>
 </body>
 </html>
-
-        
-
-            
